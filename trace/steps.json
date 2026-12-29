@@ -1,0 +1,48 @@
+{
+  "problem": "PC-91326",
+  "scope": "Selected technical tool input and output excerpts from the primary session, UTC. Some commands are parts of the same call. The pulse calculation checks the published benchmark numerically. The certificate replays use exact arithmetic. Parallel sessions omitted.",
+  "events": [
+    {
+      "start_utc": "2026-12-29T21:31:20.467Z",
+      "input_excerpt": "from math import acos, pi, sqrt, cos, sin\na,b=0.,1.\nfor _ in range(60):\n    k=(a+b)/2\n    if (1-k)*sqrt(4-(1+k)**2)-k*sqrt(4-k*k)>pi/2: a=k\n    else:b=k\nu,w=acos((1+k)/2),acos(k/2)\nx=y=angle=area=0.\nfor d,t in zip((-1,1,-1,1,-1),(u,u+w,pi+2*w,u+w,u)):\n    p,q=x-d*sin(angle),y+d*cos(angle)\n    angle+=d*t\n    X,Y=p+d*sin(angle),q-d*cos(angle)\n    area+=p*(Y-y)-q*(X-x)+d*t\n    x,y=X,Y\nprint('published pulse',pi+4*(u+w),'angle/pi',angle/pi,'residuals',x,y,area)\nassert max(abs(x),abs(y),abs(angle+pi),abs(area))<1e-12",
+      "returned_utc": "2026-12-29T21:31:21.291Z",
+      "output_excerpt": "published pulse 13.451457304847933 angle/pi -1.0000000000000002 residuals -9.957992501029601e-17 8.881784197001252e-16 1.7763568394002505e-15"
+    },
+    {
+      "start_utc": "2026-12-29T21:34:33.376Z",
+      "input_excerpt": "from fractions import Fraction as F\nx=F(79,100)\ncos=1-x**2/2+x**4/24-x**6/720\nprint('cos lower',float(cos),cos)\nassert cos>F(7,10)",
+      "returned_utc": "2026-12-29T21:34:33.417Z",
+      "output_excerpt": "cos lower 0.7038415789506652 506765936844479/720000000000000"
+    },
+    {
+      "start_utc": "2026-12-29T21:35:10.997Z",
+      "input_excerpt": "from fractions import Fraction as F\np=F(1,40)\nlower=F(15706,10**6)/121-p**2/(24*(1-p**2/30))\nprint('infidelity amplitude factor',lower)\nassert lower>F(1,10**4)",
+      "returned_utc": "2026-12-29T21:35:11.447Z",
+      "output_excerpt": "infidelity amplitude factor 301311147/2903939500000"
+    },
+    {
+      "start_utc": "2026-12-29T21:36:21.352Z",
+      "input_excerpt": "python3.11 -IB check.py",
+      "returned_utc": "2026-12-29T21:36:22.594Z",
+      "output_excerpt": "boxes, forms, base cells, excluded, subcells, area floor in millionths: 46 14568 30 11 118 15706"
+    },
+    {
+      "start_utc": "2026-12-29T21:36:21.352Z",
+      "input_excerpt": "python3.11 -IB radial/certify.py",
+      "returned_utc": "2026-12-29T21:36:22.594Z",
+      "output_excerpt": "target 491/50 tests 40 area boxes 62 excluded 16\nminimum certified area lower bound, rounded down in millionths 2681"
+    },
+    {
+      "start_utc": "2026-12-29T21:36:21.352Z",
+      "input_excerpt": "from runpy import run_path\nfrom pathlib import Path\nimport json\nmain=run_path('check.py')\ndata=json.loads(Path('caps.json').read_text())\ndef reject(f, reason):\n    try:f()\n    except AssertionError:print('Rejected', reason)\n    else:raise ValueError(reason)\nreject(lambda:main['cover'](data[1:]), 'omitted rectangle')\ndata[0][8][0][2][0]+=1\nreject(lambda:main['check_box'](data[0]), 'broken initial equality')\ndata[0][8][0][2][0]-=1\ndata[0][9][0][0][0][0][8]=-1\nreject(lambda:main['check_box'](data[0]), 'bad cone sign')\ndata[1][9][0][0][0][0][0]=-10**24\nreject(lambda:main['check_box'](data[1]), 'negative pivot')\ndata[2][10][1]=-1\nreject(lambda:main['check_box'](data[2]), 'wrong midpoint sign')\nrad=run_path('radial/certify.py')\nR=json.loads(Path('radial/radial.json').read_text())\nR['tree']=None\nreject(lambda:rad['verify'](R), 'whole domain discarded by length')",
+      "returned_utc": "2026-12-29T21:36:22.594Z",
+      "output_excerpt": "Rejected omitted rectangle\nRejected broken initial equality\nRejected bad cone sign\nRejected negative pivot\nRejected wrong midpoint sign\nRejected whole domain discarded by length"
+    },
+    {
+      "start_utc": "2026-12-29T21:36:21.352Z",
+      "input_excerpt": "shasum -a 256 check.py caps.json radial/{certify.py,radial.json}",
+      "returned_utc": "2026-12-29T21:36:22.594Z",
+      "output_excerpt": "f8a75d3bfd1a0d72b412a18c8207d9af8c57285a1c0fcaedec6e3ddc409182c4  check.py\n74a7e2c6f1eeffeff9c3b89d5b30aa196ff6a201302db3e5ebe23bc493641f8c  caps.json\n4a8856b59c64b6a07b0eec79769585662a5a198b9f44046c4bee63e40ce752d6  radial/certify.py\nd181ae1315acb1e53d09330000b7d8e1f7c219bcf5b5a43b693dcfd70f97caa5  radial/radial.json"
+    }
+  ]
+}
